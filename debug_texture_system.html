@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Debug Texture System</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            background: #2c1810;
+            font-family: 'Courier New', monospace;
+            color: #F5DEB3;
+        }
+        
+        .debug-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            max-width: 1200px;
+        }
+        
+        .debug-section {
+            background: rgba(139, 69, 19, 0.3);
+            padding: 15px;
+            border-radius: 10px;
+            border: 2px solid #8B4513;
+        }
+        
+        .debug-section h3 {
+            color: #FFD700;
+            margin: 0 0 10px 0;
+        }
+        
+        canvas {
+            border: 2px solid #DAA520;
+            margin: 5px 0;
+        }
+        
+        .texture-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 50px);
+            gap: 2px;
+            margin: 10px 0;
+        }
+        
+        .texture-tile {
+            width: 50px;
+            height: 50px;
+            border: 1px solid #8B4513;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            text-align: center;
+        }
+        
+        .log-area {
+            background: #000;
+            color: #0F0;
+            padding: 10px;
+            height: 200px;
+            overflow-y: auto;
+            font-size: 11px;
+            border: 1px solid #333;
+        }
+        
+        button {
+            background: #8B4513;
+            color: #F5DEB3;
+            border: 2px solid #DAA520;
+            padding: 8px 15px;
+            margin: 5px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        
+        button:hover {
+            background: #A0522D;
+        }
+        
+        .info-box {
+            background: rgba(255, 215, 0, 0.1);
+            padding: 10px;
+            margin: 10px 0;
+            border-left: 4px solid #FFD700;
+        }
+    </style>
+</head>
+<body>
+    <h1>🔍 Sistema di Debug Texture RPG</h1>
+    
+    <div class="debug-container">
+        <div class="debug-section">
+            <h3>📊 Analisi Texture</h3>
+            <button onclick="loadAndAnalyzeTexture()">🔄 Carica e Analizza Texture</button>
+            <button onclick="generateDebugFiles()">💾 Genera File Debug</button>
+            <button onclick="takeScreenshot()">📸 Cattura Screenshot</button>
+            
+            <div class="info-box" id="textureInfo">
+                Clicca "Carica e Analizza Texture" per iniziare...
+            </div>
+            
+            <canvas id="textureCanvas" width="300" height="300"></canvas>
+            <div>Texture originale (6x6 grid, 170px per tile)</div>
+            
+            <div class="texture-grid" id="textureGrid"></div>
+        </div>
+        
+        <div class="debug-section">
+            <h3>🗺️ Test Rendering Mappa</h3>
+            <button onclick="testMapGeneration()">🎲 Genera Test Mappa</button>
+            <button onclick="testSingleTiles()">🔬 Test Tile Singoli</button>
+            
+            <canvas id="mapTestCanvas" width="240" height="180"></canvas>
+            <div>Test mappa (1px = 1 tile)</div>
+            
+            <canvas id="renderTestCanvas" width="456" height="456"></canvas>
+            <div>Test rendering (scalato)</div>
+        </div>
+        
+        <div class="debug-section">
+            <h3>📝 Log Debug</h3>
+            <button onclick="clearLog()">🗑️ Pulisci Log</button>
+            <button onclick="exportLog()">💾 Esporta Log</button>
+            
+            <div class="log-area" id="debugLog"></div>
+        </div>
+        
+        <div class="debug-section">
+            <h3>📈 Statistiche</h3>
+            <div id="stats">
+                <p>Texture caricate: <span id="textureLoaded">❌</span></p>
+                <p>Dimensioni texture: <span id="textureDimensions">-</span></p>
+                <p>Tile estratti: <span id="tilesExtracted">0</span></p>
+                <p>Errori rendering: <span id="renderErrors">0</span></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const TERRAIN_NAMES = [
+            'Acqua Profonda', 'Acqua', 'Acqua Bassa', 'Spiaggia', 'Erba', 'Erba Chiara',
+            'Erba Scura', 'Terre Coltivate', 'Foresta', 'Foresta Densa', 'Montagna', 'Alta Montagna',
+            'Picchi Innevati', 'Tundra', 'Deserto', 'Dune Deserto', 'Palude', 'Vulcanico',
+            'Strada', 'Strada Pietra', 'Roccia', 'Roccia Scura', 'Ghiaccio', 'Neve',
+            'Lava', 'Cenere', 'Cristallo', 'Cave', 'Muschio', 'Corallo',
+            'Sabbia Nera', 'Steppa', 'Prateria', 'Bamboo', 'Giungla', 'Mangrovia'
+        ];
+
+        const TILE_SIZE = Math.floor(1024 / 6); // 1024/6 = 170 pixel per tile
+        let terrainTexture = null;
+        let textureLoaded = false;
+        let debugData = {};
+        
+        function log(message) {
+            const logArea = document.getElementById('debugLog');
+            const timestamp = new Date().toLocaleTimeString();
+            logArea.innerHTML += `[${timestamp}] ${message}\n`;
+            logArea.scrollTop = logArea.scrollHeight;
+            console.log(message);
+        }
+        
+        function updateStats() {
+            document.getElementById('textureLoaded').textContent = textureLoaded ? '✅' : '❌';
+            document.getElementById('textureDimensions').textContent = terrainTexture ? 
+                `${terrainTexture.width}x${terrainTexture.height}` : '-';
+            document.getElementById('tilesExtracted').textContent = debugData.tilesExtracted || 0;
+            document.getElementById('renderErrors').textContent = debugData.renderErrors || 0;
+        }
+        
+        async function loadAndAnalyzeTexture() {
+            log('🔄 Inizio caricamento texture...');
+            
+            try {
+                terrainTexture = new Image();
+                terrainTexture.crossOrigin = "anonymous";
+                
+                await new Promise((resolve, reject) => {
+                    terrainTexture.onload = () => {
+                        textureLoaded = true;
+                        log(`✅ Texture caricata: ${terrainTexture.width}x${terrainTexture.height}`);
+                        resolve();
+                    };
+                    terrainTexture.onerror = (error) => {
+                        log(`❌ Errore caricamento texture: ${error}`);
+                        reject(error);
+                    };
+                    terrainTexture.src = 'http://localhost:8000/Texture/terreni.png';
+                });
+                
+                await analyzeTexture();
+                displayTextureInfo();
+                extractTileGrid();
+                updateStats();
+                
+            } catch (error) {
+                log(`❌ Errore generale: ${error}`);
+                debugData.renderErrors = (debugData.renderErrors || 0) + 1;
+                updateStats();
+            }
+        }
+        
+        async function analyzeTexture() {
+            if (!textureLoaded || !terrainTexture) {
+                log('❌ Texture non caricata');
+                return;
+            }
+            
+            const canvas = document.getElementById('textureCanvas');
+            const ctx = canvas.getContext('2d');
+            
+            // Disegna la texture completa
+            canvas.width = terrainTexture.width;
+            canvas.height = terrainTexture.height;
+            ctx.drawImage(terrainTexture, 0, 0);
+            
+            // Analizza i colori dominanti
+            const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            const colorMap = new Map();
+            
+            for (let i = 0; i < imageData.data.length; i += 4) {
+                const r = imageData.data[i];
+                const g = imageData.data[i + 1];
+                const b = imageData.data[i + 2];
+                const color = `rgb(${r},${g},${b})`;
+                colorMap.set(color, (colorMap.get(color) || 0) + 1);
+            }
+            
+            log(`🎨 Trovati ${colorMap.size} colori diversi nella texture`);
+            
+            // Top 5 colori più comuni
+            const sortedColors = [...colorMap.entries()]
+                .sort((a, b) => b[1] - a[1])
+                .slice(0, 5);
+                
+            sortedColors.forEach(([color, count], index) => {
+                log(`   ${index + 1}. ${color}: ${count} pixel`);
+            });
+            
+            debugData.colorAnalysis = sortedColors;
+        }
+        
+        function displayTextureInfo() {
+            const info = document.getElementById('textureInfo');
+            info.innerHTML = `
+                <strong>Texture Caricata:</strong> ✅<br>
+                <strong>Dimensioni:</strong> ${terrainTexture.width} x ${terrainTexture.height}px<br>
+                <strong>Tile Size:</strong> ${TILE_SIZE}px<br>
+                <strong>Tile per riga:</strong> ${Math.floor(terrainTexture.width / TILE_SIZE)}<br>
+                <strong>Righe di tile:</strong> ${Math.floor(terrainTexture.height / TILE_SIZE)}<br>
+                <strong>Tile totali attesi:</strong> ${Math.floor(terrainTexture.width / TILE_SIZE) * Math.floor(terrainTexture.height / TILE_SIZE)}
+            `;
+        }
+        
+        function extractTileGrid() {
+            if (!textureLoaded) return;
+            
+            const grid = document.getElementById('textureGrid');
+            grid.innerHTML = '';
+            
+            const tilesPerRow = Math.floor(terrainTexture.width / TILE_SIZE);
+            const rows = Math.floor(terrainTexture.height / TILE_SIZE);
+            
+            log(`🔍 Estraendo ${tilesPerRow}x${rows} tiles...`);
+            
+            for (let i = 0; i < Math.min(36, tilesPerRow * rows); i++) {
+                const tileDiv = document.createElement('div');
+                tileDiv.className = 'texture-tile';
+                
+                const canvas = document.createElement('canvas');
+                canvas.width = TILE_SIZE;
+                canvas.height = TILE_SIZE;
+                const ctx = canvas.getContext('2d');
+                
+                const tileX = i % tilesPerRow;
+                const tileY = Math.floor(i / tilesPerRow);
+                
+                ctx.drawImage(
+                    terrainTexture,
+                    tileX * TILE_SIZE, tileY * TILE_SIZE, TILE_SIZE, TILE_SIZE,
+                    0, 0, TILE_SIZE, TILE_SIZE
+                );
+                
+                canvas.style.width = '48px';
+                canvas.style.height = '48px';
+                canvas.style.imageRendering = 'pixelated';
+                
+                tileDiv.appendChild(canvas);
+                tileDiv.innerHTML += `<br>${i}<br>${TERRAIN_NAMES[i] || 'N/A'}`;
+                grid.appendChild(tileDiv);
+            }
+            
+            debugData.tilesExtracted = Math.min(36, tilesPerRow * rows);
+            log(`✅ Estratti ${debugData.tilesExtracted} tiles`);
+        }
+        
+        function testMapGeneration() {
+            log('🎲 Generando mappa di test...');
+            
+            const canvas = document.getElementById('mapTestCanvas');
+            const ctx = canvas.getContext('2d');
+            
+            canvas.width = 60;  // Mappa ridotta per test
+            canvas.height = 45;
+            
+            // Genera pattern di test
+            for (let y = 0; y < 45; y++) {
+                for (let x = 0; x < 60; x++) {
+                    let terrainType = 4; // Default: erba
+                    
+                    // Oceano ai bordi
+                    if (x < 5 || x > 54 || y < 5 || y > 39) {
+                        terrainType = 0; // Deep water
+                    }
+                    else if (x < 8 || x > 51 || y < 8 || y > 36) {
+                        terrainType = 1; // Water
+                    }
+                    // Montagne nord
+                    else if (y < 15) {
+                        terrainType = Math.random() > 0.5 ? 10 : 11; // Mountain/High mountain
+                    }
+                    // Foresta centro
+                    else if (x > 15 && x < 45 && y > 15 && y < 30) {
+                        terrainType = Math.random() > 0.5 ? 8 : 9; // Forest/Dense forest
+                    }
+                    // Deserto est
+                    else if (x > 45) {
+                        terrainType = Math.random() > 0.5 ? 14 : 15; // Desert/Dunes
+                    }
+                    
+                    // Disegna pixel colorato
+                    ctx.fillStyle = getTerrainDebugColor(terrainType);
+                    ctx.fillRect(x, y, 1, 1);
+                }
+            }
+            
+            log('✅ Mappa di test generata (60x45 pixel)');
+            testRenderScaled();
+        }
+        
+        function testRenderScaled() {
+            if (!textureLoaded) {
+                log('❌ Impossibile testare rendering: texture non caricata');
+                return;
+            }
+            
+            log('🖼️ Testing rendering scalato...');
+            
+            const sourceCanvas = document.getElementById('mapTestCanvas');
+            const targetCanvas = document.getElementById('renderTestCanvas');
+            const ctx = targetCanvas.getContext('2d');
+            
+            targetCanvas.width = 456;  // 76 * 6
+            targetCanvas.height = 456; // 76 * 6
+            
+            const sourceCtx = sourceCanvas.getContext('2d');
+            const imageData = sourceCtx.getImageData(0, 0, 60, 45);
+            
+            for (let y = 0; y < 45; y++) {
+                for (let x = 0; x < 60; x++) {
+                    const pixelIndex = (y * 60 + x) * 4;
+                    const r = imageData.data[pixelIndex];
+                    const g = imageData.data[pixelIndex + 1];
+                    const b = imageData.data[pixelIndex + 2];
+                    
+                    // Trova il tipo di terreno dal colore
+                    const terrainType = getTerrainTypeFromColor(r, g, b);
+                    
+                    // Disegna la texture
+                    drawTileToCanvas(ctx, terrainType, x * 7, y * 7, 7);
+                }
+            }
+            
+            log('✅ Rendering scalato completato');
+        }
+        
+        function drawTileToCanvas(ctx, terrainType, x, y, size) {
+            if (!textureLoaded || terrainType < 0 || terrainType >= 36) {
+                // Fallback: colore solido
+                ctx.fillStyle = getTerrainDebugColor(terrainType);
+                ctx.fillRect(x, y, size, size);
+                return;
+            }
+            
+            const tilesPerRow = 6;
+            const tileX = terrainType % tilesPerRow;
+            const tileY = Math.floor(terrainType / tilesPerRow);
+            
+            try {
+                ctx.drawImage(
+                    terrainTexture,
+                    tileX * TILE_SIZE, tileY * TILE_SIZE, TILE_SIZE, TILE_SIZE,
+                    x, y, size, size
+                );
+            } catch (error) {
+                log(`❌ Errore rendering tile ${terrainType}: ${error}`);
+                debugData.renderErrors = (debugData.renderErrors || 0) + 1;
+                
+                // Fallback
+                ctx.fillStyle = getTerrainDebugColor(terrainType);
+                ctx.fillRect(x, y, size, size);
+            }
+        }
+        
+        function getTerrainDebugColor(terrainType) {
+            const colors = [
+                '#0066CC', '#4169E1', '#87CEEB', '#F4A460', '#32CD32', '#228B22',
+                '#90EE90', '#9ACD32', '#006400', '#013220', '#8B7355', '#696969',
+                '#F0F8FF', '#B0C4DE', '#F4A460', '#DEB887', '#556B2F', '#8B0000',
+                '#8B4513', '#696969'
+            ];
+            return colors[terrainType] || '#FF00FF';
+        }
+        
+        function getTerrainTypeFromColor(r, g, b) {
+            // Mappatura approssimativa colore -> tipo terreno
+            if (r === 0 && g === 102 && b === 204) return 0; // Deep water
+            if (r === 65 && g === 105 && b === 225) return 1; // Water
+            if (r === 50 && g === 205 && b === 50) return 4;  // Grass
+            if (r === 139 && g === 115 && b === 85) return 10; // Mountain
+            if (r === 0 && g === 100 && b === 0) return 8;    // Forest
+            if (r === 244 && g === 164 && b === 96) return 14; // Desert
+            return 4; // Default: grass
+        }
+        
+        function testSingleTiles() {
+            if (!textureLoaded) {
+                log('❌ Texture non caricata per test tile singoli');
+                return;
+            }
+            
+            log('🔬 Testing tile singoli...');
+            
+            const canvas = document.getElementById('renderTestCanvas');
+            const ctx = canvas.getContext('2d');
+            
+            canvas.width = 456; // 6 * 76
+            canvas.height = 456; // 6 * 76  
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Test tutte le 36 tile in griglia 6x6
+            for (let i = 0; i < 36; i++) {
+                const x = (i % 6) * 76;
+                const y = Math.floor(i / 6) * 76;
+                
+                drawTileToCanvas(ctx, i, x, y, 70);
+                
+                // Etichetta
+                ctx.fillStyle = '#FFD700';
+                ctx.font = '10px monospace';
+                ctx.fillText(i.toString(), x + 2, y + 12);
+            }
+            
+            log('✅ Test tile singoli completato');
+        }
+        
+        async function generateDebugFiles() {
+            log('💾 Generando file di debug...');
+            
+            const debugReport = {
+                timestamp: new Date().toISOString(),
+                textureLoaded: textureLoaded,
+                textureDimensions: terrainTexture ? `${terrainTexture.width}x${terrainTexture.height}` : null,
+                stats: debugData,
+                terrainNames: TERRAIN_NAMES,
+                renderingTest: 'Vedi canvas di test'
+            };
+            
+            // Crea e scarica il file JSON
+            const blob = new Blob([JSON.stringify(debugReport, null, 2)], 
+                { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `debug_texture_report_${Date.now()}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            log('✅ File debug_texture_report.json scaricato');
+            
+            // Scarica anche screenshot dei canvas
+            await downloadCanvasAsImage('textureCanvas', 'texture_analysis');
+            await downloadCanvasAsImage('renderTestCanvas', 'render_test');
+            
+            log('✅ File di debug generati completamente');
+        }
+        
+        async function downloadCanvasAsImage(canvasId, filename) {
+            const canvas = document.getElementById(canvasId);
+            if (canvas) {
+                const blob = await new Promise(resolve => 
+                    canvas.toBlob(resolve, 'image/png'));
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `${filename}_${Date.now()}.png`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                
+                log(`💾 Scaricato ${filename}.png`);
+            }
+        }
+        
+        async function takeScreenshot() {
+            log('📸 Catturando screenshot della pagina...');
+            
+            try {
+                // Usa html2canvas se disponibile, altrimenti fallback
+                if (window.html2canvas) {
+                    const canvas = await html2canvas(document.body);
+                    const blob = await new Promise(resolve => 
+                        canvas.toBlob(resolve, 'image/png'));
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `debug_screenshot_${Date.now()}.png`;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(url);
+                    
+                    log('✅ Screenshot salvato');
+                } else {
+                    log('⚠️ html2canvas non disponibile. Screenshot manuale necessario.');
+                }
+            } catch (error) {
+                log(`❌ Errore screenshot: ${error}`);
+            }
+        }
+        
+        function clearLog() {
+            document.getElementById('debugLog').innerHTML = '';
+            log('🗑️ Log pulito');
+        }
+        
+        function exportLog() {
+            const logContent = document.getElementById('debugLog').textContent;
+            const blob = new Blob([logContent], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `debug_log_${Date.now()}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            log('💾 Log esportato');
+        }
+        
+        // Inizializzazione
+        document.addEventListener('DOMContentLoaded', () => {
+            log('🚀 Sistema di debug inizializzato');
+            updateStats();
+        });
+        
+        // Auto-load texture al caricamento
+        setTimeout(() => {
+            loadAndAnalyzeTexture();
+        }, 1000);
+    </script>
+</body>
+</html>

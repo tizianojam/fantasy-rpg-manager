@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RPG World Map - Interactive Tiles</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 10px;
+            background: #2c1810;
+            font-family: 'Trebuchet MS', serif;
+            overflow: auto;
+        }
+        
+        .map-container {
+            position: relative;
+            border: 6px solid #8B4513;
+            background: #F5DEB3;
+            border-radius: 15px;
+            box-shadow: 0 0 30px rgba(0,0,0,0.7);
+            overflow: hidden;
+            display: inline-block;
+        }
+        
+        .map-title {
+            position: absolute;
+            top: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(139, 69, 19, 0.9);
+            color: #FFD700;
+            padding: 12px 30px;
+            border-radius: 10px;
+            font-size: 24px;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.7);
+            border: 3px solid #DAA520;
+            z-index: 1000;
+            letter-spacing: 2px;
+            pointer-events: none;
+        }
+        
+        #mapWrapper {
+            position: relative;
+            transform-origin: center center;
+            transition: transform 0.2s ease;
+        }
+        
+        #worldMap {
+            display: block;
+            image-rendering: -moz-crisp-edges;
+            image-rendering: -webkit-crisp-edges;
+            image-rendering: pixelated;
+            image-rendering: crisp-edges;
+            cursor: grab;
+        }
+        
+        #worldMap:active {
+            cursor: grabbing;
+        }
+        
+        #overlayCanvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            image-rendering: -moz-crisp-edges;
+            image-rendering: -webkit-crisp-edges;
+            image-rendering: pixelated;
+            image-rendering: crisp-edges;
+        }
+        
+        .tile-popup {
+            position: fixed;
+            background: rgba(20, 20, 20, 0.95);
+            color: #FFD700;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: bold;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.7);
+            border: 2px solid #DAA520;
+            pointer-events: none;
+            z-index: 2000;
+            white-space: nowrap;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+            display: none;
+        }
+        
+        .location-popup {
+            position: fixed;
+            background: linear-gradient(135deg, rgba(139, 69, 19, 0.98), rgba(101, 67, 33, 0.98));
+            color: #F5DEB3;
+            padding: 15px 20px;
+            border-radius: 12px;
+            font-size: 14px;
+            border: 3px solid #DAA520;
+            pointer-events: none;
+            z-index: 2001;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.7);
+            max-width: 300px;
+            display: none;
+        }
+        
+        .location-popup h3 {
+            margin: 0 0 8px 0;
+            color: #FFD700;
+            font-size: 16px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+        
+        .legend {
+            position: absolute;
+            top: 80px;
+            right: 15px;
+            background: rgba(139, 69, 19, 0.95);
+            color: #F5DEB3;
+            padding: 20px;
+            border-radius: 10px;
+            font-size: 13px;
+            max-width: 280px;
+            border: 3px solid #DAA520;
+            box-shadow: 0 0 20px rgba(0,0,0,0.5);
+            z-index: 100;
+        }
+        
+        .legend h3 {
+            margin: 0 0 15px 0;
+            color: #FFD700;
+            text-align: center;
+            font-size: 16px;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.7);
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            margin: 4px 0;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .legend-item:hover {
+            transform: translateX(5px);
+            color: #FFD700;
+        }
+        
+        .legend-color {
+            width: 16px;
+            height: 16px;
+            margin-right: 10px;
+            border: 2px solid #8B4513;
+            border-radius: 3px;
+        }
+        
+        .compass {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            width: 80px;
+            height: 80px;
+            background: radial-gradient(circle, #DAA520, #8B4513);
+            border-radius: 50%;
+            border: 4px solid #654321;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: bold;
+            color: #F5DEB3;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.7);
+            z-index: 100;
+        }
+        
+        .controls {
+            text-align: center;
+            margin: 15px 0;
+            color: #F5DEB3;
+        }
+        
+        button {
+            background: linear-gradient(145deg, #8B4513, #654321);
+            color: #F5DEB3;
+            border: 2px solid #DAA520;
+            padding: 10px 20px;
+            margin: 0 8px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: bold;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+            transition: all 0.3s ease;
+        }
+        
+        button:hover {
+            background: linear-gradient(145deg, #A0522D, #8B4513);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+        }
+        
+        .zoom-info {
+            color: #D2B48C;
+            font-size: 12px;
+            margin-top: 8px;
+            font-style: italic;
+        }
+        
+        .coordinates-display {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(139, 69, 19, 0.9);
+            color: #FFD700;
+            padding: 10px 15px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: bold;
+            border: 2px solid #DAA520;
+            z-index: 100;
+        }
+    </style>
+</head>
+<body>
+    <div class="controls">
+        <h2 style="color: #FFD700; margin: 0; text-shadow: 2px 2px 4px rgba(0,0,0,0.7);">🗺️ Mappa del Mondo RPG Fantasy - Tiles Interattivi</h2>
+        <div class="zoom-info">Passa sopra i tiles per esplorarli • Clicca per dettagli • Trascina per navigare</div>
+        <button onclick="mapController.zoomIn()">🔍 Zoom Avanti</button>
+        <button onclick="mapController.zoomOut()">🔍 Zoom Indietro</button>
+        <button onclick="mapController.resetView()">🏠 Vista Completa</button>
+        <button onclick="mapController.toggleGrid()">⚔️ Mostra/Nascondi Griglia</button>
+        <button onclick="mapController.fetchLocations()">🔄 Ricarica Luoghi</button>
+    </div>
+    
+    <div class="map-container">
+        <div class="map-title">RPG WORLD MAP</div>
+        <div id="mapWrapper">
+            <canvas id="worldMap"></canvas>
+            <canvas id="overlayCanvas"></canvas>
+        </div>
+        
+        <div class="compass">
+            <div>
+                <div style="font-size: 18px;">N</div>
+                <div style="font-size: 10px;">⬆️</div>
+            </div>
+        </div>
+        
+        <div class="coordinates-display">
+            <div>Posizione: <span id="coordDisplay">X: -- Y: --</span></div>
+            <div>Zoom: <span id="zoomDisplay">1.0x</span></div>
+        </div>
+        
+        <div class="legend">
+            <h3>🏛️ LUOGHI DEL REGNO</h3>
+            <div id="legendContent">
+                <div style="color: #D2B48C; text-align: center; padding: 20px;">
+                    Caricamento luoghi dal database...
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="tile-popup" id="tilePopup"></div>
+    <div class="location-popup" id="locationPopup"></div>
+
+    <script>
+        class InteractiveMapController {
+            constructor() {
+                this.canvas = document.getElementById('worldMap');
+                this.ctx = this.canvas.getContext('2d');
+                this.overlayCanvas = document.getElementById('overlayCanvas');
+                this.overlayCtx = this.overlayCanvas.getContext('2d');
+                
+                this.MAP_WIDTH = 240;
+                this.MAP_HEIGHT = 180;
+                this.PIXEL_SIZE = 3.5;
+                
+                this.canvas.width = this.MAP_WIDTH * this.PIXEL_SIZE;
+                this.canvas.height = this.MAP_HEIGHT * this.PIXEL_SIZE;
+                this.overlayCanvas.width = this.canvas.width;
+                this.overlayCanvas.height = this.canvas.height;
+                
+                this.scale = 1;
+                this.offsetX = 0;
+                this.offsetY = 0;
+                this.isDragging = false;
+                this.lastX = 0;
+                this.lastY = 0;
+                this.showGrid = false;
+                
+                this.hoveredTile = null;
+                this.terrain = [];
+                this.tileData = [];
+                this.locationPositions = [];
+                
+                this.initTerrain();
+                this.initLocations();
+                this.initEventListeners();
+                this.drawMap();
+                this.initializeTileData();
+            }
+            
+            initTerrain() {
+                this.TERRAIN = {
+                    DEEP_WATER: { color: '#0066CC', name: 'Oceano Profondo' },
+                    WATER: { color: '#4169E1', name: 'Acqua' },
+                    SHALLOW_WATER: { color: '#87CEEB', name: 'Acqua Bassa' },
+                    BEACH: { color: '#F4A460', name: 'Spiaggia' },
+                    GRASS: { color: '#32CD32', name: 'Prateria' },
+                    DARK_GRASS: { color: '#228B22', name: 'Erba Scura' },
+                    LIGHT_GRASS: { color: '#90EE90', name: 'Erba Chiara' },
+                    FOREST: { color: '#006400', name: 'Foresta' },
+                    DENSE_FOREST: { color: '#013220', name: 'Foresta Densa' },
+                    MOUNTAIN: { color: '#8B7355', name: 'Montagna' },
+                    HIGH_MOUNTAIN: { color: '#696969', name: 'Alta Montagna' },
+                    SNOW_PEAK: { color: '#F0F8FF', name: 'Cima Innevata' },
+                    DESERT: { color: '#F4A460', name: 'Deserto' },
+                    DESERT_DUNE: { color: '#DEB887', name: 'Dune' },
+                    ROAD: { color: '#8B4513', name: 'Strada' },
+                    STONE_ROAD: { color: '#696969', name: 'Strada di Pietra' },
+                    SWAMP: { color: '#556B2F', name: 'Palude' },
+                    VOLCANIC: { color: '#8B0000', name: 'Terra Vulcanica' },
+                    TUNDRA: { color: '#B0C4DE', name: 'Tundra' },
+                    FARMLAND: { color: '#9ACD32', name: 'Terra Coltivata' }
+                };
+                
+                this.generateTerrain();
+            }
+            
+            generateTerrain() {
+                for (let y = 0; y < this.MAP_HEIGHT; y++) {
+                    this.terrain[y] = [];
+                    this.tileData[y] = [];
+                    for (let x = 0; x < this.MAP_WIDTH; x++) {
+                        let biome = this.TERRAIN.GRASS;
+                        
+                        if (x < 8 || x > this.MAP_WIDTH - 8 || y < 8 || y > this.MAP_HEIGHT - 8) {
+                            biome = this.TERRAIN.DEEP_WATER;
+                            if (x < 15 || x > this.MAP_WIDTH - 15 || y < 15 || y > this.MAP_HEIGHT - 15) {
+                                biome = this.TERRAIN.WATER;
+                            }
+                            if (x < 20 || x > this.MAP_WIDTH - 20 || y < 20 || y > this.MAP_HEIGHT - 20) {
+                                biome = this.TERRAIN.SHALLOW_WATER;
+                            }
+                            if (x < 25 || x > this.MAP_WIDTH - 25 || y < 25 || y > this.MAP_HEIGHT - 25) {
+                                biome = this.TERRAIN.BEACH;
+                            }
+                        }
+                        else if (y < 45) {
+                            if (y < 25 && Math.random() > 0.4) biome = this.TERRAIN.SNOW_PEAK;
+                            else if (y < 35 && Math.random() > 0.3) biome = this.TERRAIN.HIGH_MOUNTAIN;
+                            else if (Math.random() > 0.4) biome = this.TERRAIN.MOUNTAIN;
+                            else if (Math.random() > 0.7) biome = this.TERRAIN.TUNDRA;
+                        }
+                        else if (y > 50 && y < 120 && x > 60 && x < 160) {
+                            if (Math.random() > 0.2) {
+                                biome = Math.random() > 0.6 ? this.TERRAIN.DENSE_FOREST : this.TERRAIN.FOREST;
+                            } else {
+                                biome = Math.random() > 0.5 ? this.TERRAIN.DARK_GRASS : this.TERRAIN.LIGHT_GRASS;
+                            }
+                        }
+                        else if (x > 170 && y > 70) {
+                            biome = Math.random() > 0.4 ? this.TERRAIN.DESERT : this.TERRAIN.DESERT_DUNE;
+                        }
+                        else if (x < 60 && y > 130) {
+                            biome = Math.random() > 0.6 ? this.TERRAIN.SWAMP : this.TERRAIN.DARK_GRASS;
+                        }
+                        else if (x > 180 && y > 140) {
+                            biome = Math.random() > 0.7 ? this.TERRAIN.VOLCANIC : this.TERRAIN.MOUNTAIN;
+                        }
+                        else if (y > 100 && y < 140 && x > 80 && x < 150) {
+                            biome = Math.random() > 0.6 ? this.TERRAIN.FARMLAND : this.TERRAIN.LIGHT_GRASS;
+                        }
+                        else if ((x > 90 && x < 95 && y > 60 && y < 140) || 
+                                 (x > 120 && x < 140 && y > 80 && y < 90) ||
+                                 (x > 50 && x < 70 && y > 110 && y < 120)) {
+                            biome = this.TERRAIN.WATER;
+                        }
+                        
+                        this.terrain[y][x] = biome;
+                        this.tileData[y][x] = {
+                            terrain: biome,
+                            location: null,
+                            x: x,
+                            y: y
+                        };
+                    }
+                }
+                
+                this.addRoads();
+            }
+            
+            addRoads() {
+                for (let x = 30; x < 190; x++) {
+                    if (this.terrain[110]) this.terrain[110][x] = this.TERRAIN.STONE_ROAD;
+                    if (this.terrain[111]) this.terrain[111][x] = this.TERRAIN.ROAD;
+                    if (this.terrain[112]) this.terrain[112][x] = this.TERRAIN.STONE_ROAD;
+                }
+                
+                for (let y = 50; y < 150; y++) {
+                    if (this.terrain[y]) {
+                        this.terrain[y][120] = this.TERRAIN.STONE_ROAD;
+                        this.terrain[y][121] = this.TERRAIN.ROAD;
+                        this.terrain[y][122] = this.TERRAIN.STONE_ROAD;
+                    }
+                }
+            }
+            
+            initLocations() {
+                this.locationPositions = [
+                    { name: 'Accampamento della Foresta Antica', x: 100, y: 75, color: '#8B4513', size: 4 },
+                    { name: 'Accampamento nelle Montagne', x: 65, y: 35, color: '#696969', size: 3 },
+                    { name: 'Biblioteca Arcana', x: 130, y: 95, color: '#4B0082', size: 5 },
+                    { name: 'Bosco Sacro del Grande Quercia', x: 115, y: 80, color: '#228B22', size: 6 },
+                    { name: 'Caserma della Fortezza Est', x: 190, y: 60, color: '#DC143C', size: 5 },
+                    { name: 'Cattedrale della Luce Eterna', x: 140, y: 110, color: '#FFD700', size: 6 },
+                    { name: 'Fattoria del Mulino Vecchio', x: 110, y: 125, color: '#DEB887', size: 5 },
+                    { name: 'Fucina del Drago d\'Argento', x: 80, y: 45, color: '#C0C0C0', size: 4 },
+                    { name: 'Locanda del Canto Dorato', x: 125, y: 105, color: '#DAA520', size: 4 },
+                    { name: 'Mercato Centrale', x: 120, y: 100, color: '#FF6347', size: 5 },
+                    { name: 'Mercato della Città', x: 135, y: 100, color: '#FF8C00', size: 4 },
+                    { name: 'Palazzo dei Cigni Bianchi', x: 145, y: 95, color: '#F8F8FF', size: 6 },
+                    { name: 'Palazzo della Scienza', x: 150, y: 115, color: '#00CED1', size: 5 },
+                    { name: 'Quartiere dei Mercanti', x: 130, y: 105, color: '#B8860B', size: 7 },
+                    { name: 'Taverna del Drago', x: 115, y: 95, color: '#8B0000', size: 3 },
+                    { name: 'Taverna del Loffio', x: 140, y: 90, color: '#9370DB', size: 3 },
+                    { name: 'Tempio della Guarigione', x: 155, y: 105, color: '#98FB98', size: 5 },
+                    { name: 'Tempio della Serenità', x: 100, y: 135, color: '#87CEEB', size: 5 },
+                    { name: 'Torre del Fuoco Eterno', x: 185, y: 90, color: '#FF4500', size: 4 }
+                ];
+            }
+            
+            initializeTileData() {
+                this.locationPositions.forEach(location => {
+                    const halfSize = Math.floor(location.size / 2);
+                    for (let dy = -halfSize; dy <= halfSize; dy++) {
+                        for (let dx = -halfSize; dx <= halfSize; dx++) {
+                            const tileX = location.x + dx;
+                            const tileY = location.y + dy;
+                            if (this.tileData[tileY] && this.tileData[tileY][tileX]) {
+                                this.tileData[tileY][tileX].location = location;
+                            }
+                        }
+                    }
+                });
+            }
+            
+            drawMap() {
+                this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+                
+                for (let y = 0; y < this.MAP_HEIGHT; y++) {
+                    for (let x = 0; x < this.MAP_WIDTH; x++) {
+                        const terrain = this.terrain[y][x];
+                        let color = terrain.color;
+                        
+                        if (Math.random() > 0.85) {
+                            color = this.adjustBrightness(color, Math.floor(Math.random() * 30) - 15);
+                        }
+                        
+                        this.ctx.fillStyle = color;
+                        this.ctx.fillRect(x * this.PIXEL_SIZE, y * this.PIXEL_SIZE, this.PIXEL_SIZE, this.PIXEL_SIZE);
+                    }
+                }
+                
+                this.locationPositions.forEach(location => {
+                    const halfSize = Math.floor(location.size / 2);
+                    
+                    this.ctx.fillStyle = 'rgba(0,0,0,0.3)';
+                    this.ctx.fillRect(
+                        (location.x - halfSize + 1) * this.PIXEL_SIZE,
+                        (location.y - halfSize + 1) * this.PIXEL_SIZE,
+                        location.size * this.PIXEL_SIZE,
+                        location.size * this.PIXEL_SIZE
+                    );
+                    
+                    const gradient = this.ctx.createLinearGradient(
+                        (location.x - halfSize) * this.PIXEL_SIZE,
+                        (location.y - halfSize) * this.PIXEL_SIZE,
+                        (location.x + halfSize) * this.PIXEL_SIZE,
+                        (location.y + halfSize) * this.PIXEL_SIZE
+                    );
+                    gradient.addColorStop(0, location.color);
+                    gradient.addColorStop(1, this.adjustBrightness(location.color, -30));
+                    
+                    this.ctx.fillStyle = gradient;
+                    this.ctx.fillRect(
+                        (location.x - halfSize) * this.PIXEL_SIZE,
+                        (location.y - halfSize) * this.PIXEL_SIZE,
+                        location.size * this.PIXEL_SIZE,
+                        location.size * this.PIXEL_SIZE
+                    );
+                    
+                    if (location.size >= 5) {
+                        this.ctx.strokeStyle = '#DAA520';
+                        this.ctx.lineWidth = 2;
+                        this.ctx.strokeRect(
+                            (location.x - halfSize) * this.PIXEL_SIZE,
+                            (location.y - halfSize) * this.PIXEL_SIZE,
+                            location.size * this.PIXEL_SIZE,
+                            location.size * this.PIXEL_SIZE
+                        );
+                    }
+                    
+                    this.ctx.strokeStyle = '#000000';
+                    this.ctx.lineWidth = 1;
+                    this.ctx.strokeRect(
+                        (location.x - halfSize) * this.PIXEL_SIZE,
+                        (location.y - halfSize) * this.PIXEL_SIZE,
+                        location.size * this.PIXEL_SIZE,
+                        location.size * this.PIXEL_SIZE
+                    );
+                });
+                
+                if (this.showGrid) {
+                    this.drawGrid();
+                }
+            }
+            
+            drawGrid() {
+                this.overlayCtx.clearRect(0, 0, this.overlayCanvas.width, this.overlayCanvas.height);
+                this.overlayCtx.strokeStyle = 'rgba(0, 0, 0, 0.2)';
+                this.overlayCtx.lineWidth = 0.5;
+                
+                for (let x = 0; x <= this.MAP_WIDTH; x++) {
+                    this.overlayCtx.beginPath();
+                    this.overlayCtx.moveTo(x * this.PIXEL_SIZE, 0);
+                    this.overlayCtx.lineTo(x * this.PIXEL_SIZE, this.canvas.height);
+                    this.overlayCtx.stroke();
+                }
+                
+                for (let y = 0; y <= this.MAP_HEIGHT; y++) {
+                    this.overlayCtx.beginPath();
+                    this.overlayCtx.moveTo(0, y * this.PIXEL_SIZE);
+                    this.overlayCtx.lineTo(this.canvas.width, y * this.PIXEL_SIZE);
+                    this.overlayCtx.stroke();
+                }
+            }
+            
+            highlightTile(tileX, tileY) {
+                this.overlayCtx.clearRect(0, 0, this.overlayCanvas.width, this.overlayCanvas.height);
+                
+                if (this.showGrid) {
+                    this.drawGrid();
+                }
+                
+                if (tileX >= 0 && tileX < this.MAP_WIDTH && tileY >= 0 && tileY < this.MAP_HEIGHT) {
+                    const tile = this.tileData[tileY][tileX];
+                    
+                    if (tile && tile.location) {
+                        this.overlayCtx.fillStyle = 'rgba(255, 215, 0, 0.5)';
+                        this.overlayCtx.strokeStyle = '#FFD700';
+                        this.overlayCtx.lineWidth = 2;
+                    } else {
+                        this.overlayCtx.fillStyle = 'rgba(255, 255, 255, 0.3)';
+                        this.overlayCtx.strokeStyle = '#FFFFFF';
+                        this.overlayCtx.lineWidth = 1;
+                    }
+                    
+                    this.overlayCtx.fillRect(
+                        tileX * this.PIXEL_SIZE,
+                        tileY * this.PIXEL_SIZE,
+                        this.PIXEL_SIZE,
+                        this.PIXEL_SIZE
+                    );
+                    this.overlayCtx.strokeRect(
+                        tileX * this.PIXEL_SIZE,
+                        tileY * this.PIXEL_SIZE,
+                        this.PIXEL_SIZE,
+                        this.PIXEL_SIZE
+                    );
+                }
+            }
+            
+            initEventListeners() {
+                const wrapper = document.getElementById('mapWrapper');
+                
+                this.canvas.addEventListener('mousedown', (e) => {
+                    this.isDragging = true;
+                    this.lastX = e.clientX;
+                    this.lastY = e.clientY;
+                    this.canvas.style.cursor = 'grabbing';
+                });
+                
+                this.canvas.addEventListener('mousemove', (e) => {
+                    const rect = this.canvas.getBoundingClientRect();
+                    const canvasX = (e.clientX - rect.left) / this.scale;
+                    const canvasY = (e.clientY - rect.top) / this.scale;
+                    
+                    const tileX = Math.floor(canvasX / this.PIXEL_SIZE);
+                    const tileY = Math.floor(canvasY / this.PIXEL_SIZE);
+                    
+                    if (!this.isDragging) {
+                        this.hoveredTile = { x: tileX, y: tileY };
+                        this.highlightTile(tileX, tileY);
+                        this.updateCoordinates(tileX, tileY);
+                        this.showTileInfo(e.clientX, e.clientY, tileX, tileY);
+                    } else {
+                        const deltaX = (e.clientX - this.lastX) / this.scale;
+                        const deltaY = (e.clientY - this.lastY) / this.scale;
+                        this.offsetX += deltaX;
+                        this.offsetY += deltaY;
+                        this.updateTransform();
+                        this.lastX = e.clientX;
+                        this.lastY = e.clientY;
+                        this.hideTileInfo();
+                    }
+                });
+                
+                this.canvas.addEventListener('mouseup', () => {
+                    this.isDragging = false;
+                    this.canvas.style.cursor = 'grab';
+                });
+                
+                this.canvas.addEventListener('mouseleave', () => {
+                    this.isDragging = false;
+                    this.canvas.style.cursor = 'grab';
+                    this.hoveredTile = null;
+                    this.overlayCtx.clearRect(0, 0, this.overlayCanvas.width, this.overlayCanvas.height);
+                    if (this.showGrid) this.drawGrid();
+                    this.hideTileInfo();
+                    this.updateCoordinates(-1, -1);
+                });
+                
+                this.canvas.addEventListener('click', (e) => {
+                    if (this.isDragging) return;
+                    
+                    const rect = this.canvas.getBoundingClientRect();
+                    const canvasX = (e.clientX - rect.left) / this.scale;
+                    const canvasY = (e.clientY - rect.top) / this.scale;
+                    
+                    const tileX = Math.floor(canvasX / this.PIXEL_SIZE);
+                    const tileY = Math.floor(canvasY / this.PIXEL_SIZE);
+                    
+                    if (tileX >= 0 && tileX < this.MAP_WIDTH && tileY >= 0 && tileY < this.MAP_HEIGHT) {
+                        const tile = this.tileData[tileY][tileX];
+                        if (tile && tile.location) {
+                            this.showLocationPopup(e.clientX, e.clientY, tile.location);
+                        }
+                    }
+                });
+            }
+            
+            showTileInfo(mouseX, mouseY, tileX, tileY) {
+                const popup = document.getElementById('tilePopup');
+                
+                if (tileX >= 0 && tileX < this.MAP_WIDTH && tileY >= 0 && tileY < this.MAP_HEIGHT) {
+                    const tile = this.tileData[tileY][tileX];
+                    let info = `[${tileX}, ${tileY}] - ${tile.terrain.name}`;
+                    
+                    if (tile.location) {
+                        info = `📍 ${tile.location.name}`;
+                    }
+                    
+                    popup.textContent = info;
+                    popup.style.display = 'block';
+                    popup.style.left = (mouseX + 15) + 'px';
+                    popup.style.top = (mouseY - 30) + 'px';
+                } else {
+                    popup.style.display = 'none';
+                }
+            }
+            
+            hideTileInfo() {
+                document.getElementById('tilePopup').style.display = 'none';
+                document.getElementById('locationPopup').style.display = 'none';
+            }
+            
+            showLocationPopup(mouseX, mouseY, location) {
+                const popup = document.getElementById('locationPopup');
+                popup.innerHTML = `
+                    <h3>${location.name}</h3>
+                    <p><strong>Coordinate:</strong> [${location.x}, ${location.y}]</p>
+                    <p><strong>Dimensioni:</strong> ${location.size}x${location.size}</p>
+                `;
+                popup.style.display = 'block';
+                
+                const rect = popup.getBoundingClientRect();
+                let x = mouseX + 20;
+                let y = mouseY - rect.height / 2;
+                
+                if (x + rect.width > window.innerWidth) {
+                    x = mouseX - rect.width - 20;
+                }
+                if (y < 10) y = 10;
+                if (y + rect.height > window.innerHeight - 10) {
+                    y = window.innerHeight - rect.height - 10;
+                }
+                
+                popup.style.left = x + 'px';
+                popup.style.top = y + 'px';
+                
+                setTimeout(() => {
+                    popup.style.display = 'none';
+                }, 5000);
+            }
+            
+            updateCoordinates(x, y) {
+                const coordDisplay = document.getElementById('coordDisplay');
+                if (x >= 0 && y >= 0) {
+                    coordDisplay.textContent = `X: ${x} Y: ${y}`;
+                } else {
+                    coordDisplay.textContent = 'X: -- Y: --';
+                }
+            }
+            
+            updateTransform() {
+                const wrapper = document.getElementById('mapWrapper');
+                wrapper.style.transform = `scale(${this.scale}) translate(${this.offsetX}px, ${this.offsetY}px)`;
+                document.getElementById('zoomDisplay').textContent = `${this.scale.toFixed(1)}x`;
+            }
+            
+            zoomIn() {
+                this.scale = Math.min(this.scale * 1.4, 4);
+                this.updateTransform();
+            }
+            
+            zoomOut() {
+                this.scale = Math.max(this.scale / 1.4, 0.5);
+                this.updateTransform();
+            }
+            
+            resetView() {
+                this.scale = 1;
+                this.offsetX = 0;
+                this.offsetY = 0;
+                this.updateTransform();
+            }
+            
+            toggleGrid() {
+                this.showGrid = !this.showGrid;
+                if (this.showGrid) {
+                    this.drawGrid();
+                } else {
+                    this.overlayCtx.clearRect(0, 0, this.overlayCanvas.width, this.overlayCanvas.height);
+                }
+            }
+            
+            async fetchLocations() {
+                try {
+                    const response = await fetch('/api/locations/');
+                    if (response.ok) {
+                        const locations = await response.json();
+                        console.log('Luoghi caricati:', locations.length);
+                        this.updateLegend(locations);
+                    }
+                } catch (error) {
+                    console.log('Fallback alle location statiche');
+                }
+            }
+            
+            updateLegend(locations) {
+                const legendContent = document.getElementById('legendContent');
+                if (locations && locations.length > 0) {
+                    legendContent.innerHTML = locations.map(loc => 
+                        `<div class="legend-item">
+                            <div class="legend-color" style="background: ${loc.color || '#8B4513'}"></div>
+                            ${loc.name}
+                        </div>`
+                    ).join('');
+                }
+            }
+            
+            adjustBrightness(color, amount) {
+                const num = parseInt(color.replace("#", ""), 16);
+                const r = Math.max(0, Math.min(255, (num >> 16) + amount));
+                const g = Math.max(0, Math.min(255, (num >> 8 & 0x00FF) + amount));
+                const b = Math.max(0, Math.min(255, (num & 0x0000FF) + amount));
+                return "#" + (r << 16 | g << 8 | b).toString(16).padStart(6, '0');
+            }
+        }
+        
+        const mapController = new InteractiveMapController();
+        
+        // Inizializza la legenda
+        mapController.fetchLocations();
+    </script>
+</body>
+</html>

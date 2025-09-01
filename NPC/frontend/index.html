@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NPC RPG Manager</title>
+    <link rel="stylesheet" href="/static/css/main.css">
+    <link rel="stylesheet" href="/static/css/themes.css">
+</head>
+<body data-theme="dark-professional">
+    <div class="container">
+        <header>
+            <h1>🎲 NPC RPG Manager</h1>
+            <p>Gestisci e chatta con i tuoi personaggi RPG</p>
+            <!-- Theme Selector -->
+            <div class="theme-selector">
+                <select id="theme-select" title="Seleziona tema">
+                    <option value="dark-professional">🌙 Dark Professional</option>
+                    <option value="light-professional">☀️ Light Professional</option>
+                    <option value="nord">❄️ Nord</option>
+                    <option value="high-contrast">👁️ High Contrast</option>
+                    <option value="monokai">💻 Monokai</option>
+                    <option value="cyberpunk">🌆 Cyberpunk</option>
+                </select>
+            </div>
+        </header>
+        
+        <nav class="tabs">
+            <button class="tab-button active" data-tab="dashboard">Dashboard</button>
+            <button class="tab-button" data-tab="create">Crea NPC</button>
+            <button class="tab-button" data-tab="chat">Chat</button>
+            <button class="tab-button" data-tab="prompts">📝 Gestione Prompt</button>
+        </nav>
+        
+        <!-- Dashboard Tab -->
+        <div id="dashboard" class="tab-content active">
+            <h2>I Tuoi Personaggi</h2>
+            <div id="npc-list" class="npc-grid">
+                <!-- NPCs will be loaded here -->
+            </div>
+        </div>
+        
+        <!-- Create NPC Tab -->
+        <div id="create" class="tab-content">
+            <h2>Crea Nuovo Personaggio</h2>
+            
+            <form id="create-npc-form" class="npc-form">
+                <!-- Basic Info Section -->
+                <div class="form-section">
+                    <h3>📋 Informazioni Base</h3>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="nome">Nome Personaggio *</label>
+                            <input type="text" id="nome" name="nome" required maxlength="100" 
+                                   placeholder="Es: Gareth il Coraggioso">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="mestiere">Mestiere/Classe *</label>
+                            <select id="mestiere" name="mestiere" required>
+                                <option value="">Seleziona mestiere...</option>
+                                <!-- Options loaded via JavaScript -->
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="livello">Livello</label>
+                            <input type="number" id="livello" name="livello" value="1" min="1" max="100">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="fazione">Fazione</label>
+                            <input type="text" id="fazione" name="fazione" maxlength="100" 
+                                   placeholder="Es: Gilda dei Mercenari">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="location">Posizione</label>
+                        <input type="text" id="location" name="location" maxlength="100" 
+                               placeholder="Es: Taverna del Drago Rosso">
+                    </div>
+                </div>
+
+                <!-- Stats Section -->
+                <div class="form-section">
+                    <h3>⚔️ Statistiche Principali (1-20)</h3>
+                    
+                    <div class="stats-grid">
+                        <div class="stat-group">
+                            <label for="forza">Forza</label>
+                            <input type="range" id="forza" name="forza" min="1" max="20" value="10">
+                            <span class="stat-value">10</span>
+                        </div>
+                        
+                        <div class="stat-group">
+                            <label for="intelligenza">Intelligenza</label>
+                            <input type="range" id="intelligenza" name="intelligenza" min="1" max="20" value="10">
+                            <span class="stat-value">10</span>
+                        </div>
+                        
+                        <div class="stat-group">
+                            <label for="agilita">Agilità</label>
+                            <input type="range" id="agilita" name="agilita" min="1" max="20" value="10">
+                            <span class="stat-value">10</span>
+                        </div>
+                        
+                        <div class="stat-group">
+                            <label for="carisma">Carisma</label>
+                            <input type="range" id="carisma" name="carisma" min="1" max="20" value="10">
+                            <span class="stat-value">10</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Personality Section -->
+                <div class="form-section">
+                    <h3>🎭 Personalità (1-10)</h3>
+                    
+                    <div class="stats-grid">
+                        <div class="stat-group">
+                            <label for="aggressivita">Aggressività</label>
+                            <input type="range" id="aggressivita" name="aggressivita" min="1" max="10" value="5">
+                            <span class="stat-value">5</span>
+                        </div>
+                        
+                        <div class="stat-group">
+                            <label for="onesta">Onestà</label>
+                            <input type="range" id="onesta" name="onesta" min="1" max="10" value="5">
+                            <span class="stat-value">5</span>
+                        </div>
+                        
+                        <div class="stat-group">
+                            <label for="curiosita">Curiosità</label>
+                            <input type="range" id="curiosita" name="curiosita" min="1" max="10" value="5">
+                            <span class="stat-value">5</span>
+                        </div>
+                        
+                        <div class="stat-group">
+                            <label for="coraggio">Coraggio</label>
+                            <input type="range" id="coraggio" name="coraggio" min="1" max="10" value="5">
+                            <span class="stat-value">5</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Background & Plot Section -->
+                <div class="form-section">
+                    <h3>📖 Storia e Contesto</h3>
+                    
+                    <div class="form-group">
+                        <label for="background">Background/Storia</label>
+                        <textarea id="background" name="background" rows="4" 
+                                  placeholder="Descrivi la storia del personaggio, le sue origini, esperienze passate..."></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="plot">Contesto di Trama</label>
+                        <textarea id="plot" name="plot" rows="3" 
+                                  placeholder="Situazione attuale del personaggio nel gioco, obiettivi, conflitti in corso..."></textarea>
+                    </div>
+                </div>
+
+                <!-- System Prompt Preview -->
+                <div class="form-section">
+                    <h3>🤖 Anteprima System Prompt</h3>
+                    <div id="system-prompt-preview" class="prompt-preview">
+                        <p class="placeholder">Il system prompt apparirà qui quando inserisci i dati del personaggio...</p>
+                    </div>
+                </div>
+
+                <!-- Form Actions -->
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="resetNPCForm()">
+                        🔄 Reset Form
+                    </button>
+                    <button type="button" class="btn btn-primary" onclick="previewSystemPrompt()">
+                        👁️ Anteprima Prompt
+                    </button>
+                    <button type="submit" class="btn btn-success">
+                        ✨ Crea Personaggio
+                    </button>
+                </div>
+            </form>
+        </div>
+        
+        <!-- Chat Tab -->
+        <div id="chat" class="tab-content">
+            <h2>Chatta con il tuo NPC</h2>
+            
+            <!-- NPC Selection -->
+            <div class="chat-header">
+                <div class="chat-controls">
+                    <!-- TTS Controls -->
+                    <div class="tts-controls">
+                        <label class="tts-toggle">
+                            <input type="checkbox" id="tts-enabled" checked>
+                            <span>🔊 Audio attivo</span>
+                        </label>
+                        <button id="stop-audio-btn" class="btn btn-secondary" onclick="stopAudio()" style="display:none;">
+                            ⏹️ Stop Audio
+                        </button>
+                    </div>
+                    
+                    <select id="chat-npc-select" class="npc-selector">
+                        <option value="">Seleziona un NPC...</option>
+                        <!-- Options loaded via JavaScript -->
+                    </select>
+                    <button id="start-chat-btn" class="btn btn-primary" disabled>
+                        🎭 Avvia Chat
+                    </button>
+                    <button id="clear-history-btn" class="btn btn-secondary" disabled>
+                        🗑️ Pulisci Storia
+                    </button>
+                </div>
+                
+                <!-- Current NPC Info -->
+                <div id="current-npc-info" class="current-npc hidden">
+                    <div class="current-npc-header">
+                        <div id="current-npc-avatar" class="npc-avatar">🎭</div>
+                        <div class="npc-details">
+                            <h4 id="current-npc-name">-</h4>
+                            <p id="current-npc-class">-</p>
+                            <span id="current-npc-level">Lv. -</span>
+                        </div>
+                        <div class="chat-status">
+                            <span id="chat-status-indicator" class="status-ready">Pronto</span>
+                        </div>
+                    </div>
+                    <div class="system-prompt-spy">
+                        <button id="show-prompt-btn" class="btn btn-sm btn-outline">
+                            🔍 Mostra Prompt di Sistema
+                        </button>
+                        <div id="system-prompt-display" class="system-prompt-content hidden">
+                            <h5>📝 System Prompt:</h5>
+                            <div id="system-prompt-text" class="prompt-text"></div>
+                            <button id="hide-prompt-btn" class="btn btn-sm btn-secondary">
+                                ❌ Nascondi
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chat Container -->
+            <div id="chat-container" class="chat-container hidden">
+                <!-- Chat Messages -->
+                <div id="chat-messages" class="chat-messages">
+                    <div class="chat-welcome">
+                        <p>💬 Inizia una conversazione con il tuo NPC!</p>
+                    </div>
+                </div>
+
+                <!-- Chat Input -->
+                <div class="chat-input-container">
+                    <div class="chat-input-group">
+                        <textarea id="chat-input" placeholder="Scrivi il tuo messaggio..." 
+                                rows="2" maxlength="1000" disabled></textarea>
+                        <div class="chat-input-actions">
+                            <span id="char-count">0/1000</span>
+                            <button id="send-message-btn" class="btn btn-primary" disabled>
+                                📤 Invia
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chat History Panel -->
+            <div id="chat-history-panel" class="chat-history hidden">
+                <h4>📋 Cronologia Recente</h4>
+                <div id="chat-history-list">
+                    <!-- History items loaded via JavaScript -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Prompt Management Tab -->
+        <div id="prompts" class="tab-content">
+            <h2>📝 Gestione Template Prompt</h2>
+            <p>Modifica i template di testo per ogni livello di ogni caratteristica (1-4 livelli)</p>
+            
+            <!-- Characteristic Selector -->
+            <div class="prompt-management">
+                <div class="characteristic-selector">
+                    <label for="char-select">Seleziona Caratteristica:</label>
+                    <select id="char-select" class="form-select">
+                        <option value="">-- Seleziona --</option>
+                        <option value="forza">💪 Forza (1-20)</option>
+                        <option value="intelligenza">🧠 Intelligenza (1-20)</option>
+                        <option value="agilita">⚡ Agilità (1-20)</option>
+                        <option value="carisma">✨ Carisma (1-20)</option>
+                        <option value="aggressivita">⚔️ Aggressività (1-10)</option>
+                        <option value="onesta">🤝 Onestà (1-10)</option>
+                        <option value="curiosita">🔍 Curiosità (1-10)</option>
+                        <option value="coraggio">🛡️ Coraggio (1-10)</option>
+                    </select>
+                </div>
+                
+                <!-- Level Templates Display -->
+                <div id="level-templates" class="level-templates hidden">
+                    <h3 id="char-title">Template per:</h3>
+                    
+                    <div class="templates-grid">
+                        <!-- Level 1 -->
+                        <div class="template-editor">
+                            <h4>📊 Livello 1 - Basso</h4>
+                            <p id="level-1-desc" class="level-description"></p>
+                            <textarea id="level-1-template" class="template-textarea" 
+                                      placeholder="Template per livello 1..." rows="4"></textarea>
+                            <button class="btn btn-primary save-template" data-level="1">💾 Salva</button>
+                        </div>
+                        
+                        <!-- Level 2 -->
+                        <div class="template-editor">
+                            <h4>📈 Livello 2 - Medio</h4>
+                            <p id="level-2-desc" class="level-description"></p>
+                            <textarea id="level-2-template" class="template-textarea" 
+                                      placeholder="Template per livello 2..." rows="4"></textarea>
+                            <button class="btn btn-primary save-template" data-level="2">💾 Salva</button>
+                        </div>
+                        
+                        <!-- Level 3 -->
+                        <div class="template-editor">
+                            <h4>📊 Livello 3 - Alto</h4>
+                            <p id="level-3-desc" class="level-description"></p>
+                            <textarea id="level-3-template" class="template-textarea" 
+                                      placeholder="Template per livello 3..." rows="4"></textarea>
+                            <button class="btn btn-primary save-template" data-level="3">💾 Salva</button>
+                        </div>
+                        
+                        <!-- Level 4 -->
+                        <div class="template-editor">
+                            <h4>🚀 Livello 4 - Leggendario</h4>
+                            <p id="level-4-desc" class="level-description"></p>
+                            <textarea id="level-4-template" class="template-textarea" 
+                                      placeholder="Template per livello 4..." rows="4"></textarea>
+                            <button class="btn btn-primary save-template" data-level="4">💾 Salva</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="/static/js/theme-manager.js"></script>
+    <script src="/static/js/main.js"></script>
+</body>
+</html>
+
+<!-- 
+STEP 1 NOTES PER SVILUPPATORE:
+- Struttura HTML base per 3 sezioni principali
+- Tab navigation preparata per JavaScript
+- Placeholder per contenuti futuri steps
+- Link ai file CSS/JS che verranno creati
+-->

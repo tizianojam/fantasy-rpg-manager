@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RPG World Map - Dynamic</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 10px;
+            background: #2c1810;
+            font-family: 'Trebuchet MS', serif;
+            overflow: auto;
+        }
+        
+        .map-container {
+            position: relative;
+            border: 6px solid #8B4513;
+            background: #F5DEB3;
+            border-radius: 15px;
+            box-shadow: 0 0 30px rgba(0,0,0,0.7);
+            overflow: hidden;
+        }
+        
+        .map-title {
+            position: absolute;
+            top: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(139, 69, 19, 0.9);
+            color: #FFD700;
+            padding: 12px 30px;
+            border-radius: 10px;
+            font-size: 24px;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.7);
+            border: 3px solid #DAA520;
+            z-index: 100;
+            letter-spacing: 2px;
+        }
+        
+        #worldMap {
+            display: block;
+            image-rendering: -moz-crisp-edges;
+            image-rendering: -webkit-crisp-edges;
+            image-rendering: pixelated;
+            image-rendering: crisp-edges;
+        }
+        
+        .legend {
+            position: absolute;
+            top: 80px;
+            right: 15px;
+            background: rgba(139, 69, 19, 0.95);
+            color: #F5DEB3;
+            padding: 20px;
+            border-radius: 10px;
+            font-size: 13px;
+            max-width: 350px;
+            max-height: 500px;
+            overflow-y: auto;
+            border: 3px solid #DAA520;
+            box-shadow: 0 0 20px rgba(0,0,0,0.5);
+        }
+        
+        .legend h3 {
+            margin: 0 0 15px 0;
+            color: #FFD700;
+            text-align: center;
+            font-size: 16px;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.7);
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            margin: 4px 0;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+            padding: 2px;
+            border-radius: 3px;
+        }
+        
+        .legend-item:hover {
+            background: rgba(255, 215, 0, 0.2);
+        }
+        
+        .legend-color {
+            width: 16px;
+            height: 16px;
+            margin-right: 10px;
+            border: 2px solid #8B4513;
+            border-radius: 3px;
+        }
+        
+        .legend-item-details {
+            font-size: 11px;
+            font-weight: normal;
+            margin-left: 30px;
+            color: #D2B48C;
+        }
+        
+        .compass {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            width: 80px;
+            height: 80px;
+            background: radial-gradient(circle, #DAA520, #8B4513);
+            border-radius: 50%;
+            border: 4px solid #654321;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: bold;
+            color: #F5DEB3;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.7);
+        }
+        
+        .controls {
+            text-align: center;
+            margin: 15px 0;
+            color: #F5DEB3;
+        }
+        
+        button {
+            background: linear-gradient(145deg, #8B4513, #654321);
+            color: #F5DEB3;
+            border: 2px solid #DAA520;
+            padding: 10px 20px;
+            margin: 0 8px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: bold;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+            transition: all 0.3s ease;
+        }
+        
+        button:hover {
+            background: linear-gradient(145deg, #A0522D, #8B4513);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+        }
+        
+        .zoom-info {
+            color: #D2B48C;
+            font-size: 12px;
+            margin-top: 8px;
+            font-style: italic;
+        }
+        
+        .age-effect {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            pointer-events: none;
+            background: 
+                radial-gradient(circle at 20% 30%, rgba(139, 69, 19, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(101, 67, 33, 0.1) 0%, transparent 50%),
+                linear-gradient(45deg, transparent 30%, rgba(160, 82, 45, 0.05) 50%, transparent 70%);
+        }
+        
+        .status-message {
+            position: absolute;
+            top: 15px;
+            right: 370px;
+            background: rgba(139, 69, 19, 0.95);
+            color: #FFD700;
+            padding: 10px 20px;
+            border-radius: 8px;
+            border: 2px solid #DAA520;
+            font-size: 14px;
+            display: none;
+            z-index: 200;
+        }
+        
+        .location-tooltip {
+            position: absolute;
+            background: rgba(0, 0, 0, 0.9);
+            color: #FFD700;
+            padding: 8px 12px;
+            border-radius: 5px;
+            border: 1px solid #DAA520;
+            font-size: 12px;
+            pointer-events: none;
+            z-index: 300;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="controls">
+        <h2 style="color: #FFD700; margin: 0; text-shadow: 2px 2px 4px rgba(0,0,0,0.7);">🗺️ Mappa del Mondo RPG Fantasy - Database NPC</h2>
+        <div class="zoom-info">Esplora il mondo • Clicca e trascina per navigare • Passa sopra i luoghi per info</div>
+        <button onclick="zoomIn()">🔍 Zoom Avanti</button>
+        <button onclick="zoomOut()">🔍 Zoom Indietro</button>
+        <button onclick="resetView()">🏠 Vista Completa</button>
+        <button onclick="fetchLocations()">🔄 Ricarica Luoghi</button>
+    </div>
+    
+    <div class="map-container">
+        <div class="map-title">RPG WORLD MAP - DYNAMIC</div>
+        <div class="status-message" id="statusMessage"></div>
+        <canvas id="worldMap"></canvas>
+        <div class="age-effect"></div>
+        <div class="location-tooltip" id="locationTooltip"></div>
+        
+        <div class="compass">
+            <div>
+                <div style="font-size: 18px;">N</div>
+                <div style="font-size: 10px;">⬆️</div>
+            </div>
+        </div>
+        
+        <div class="legend" id="legend">
+            <h3>🏛️ LUOGHI DEL REGNO</h3>
+            <div id="legendContent">
+                <div style="color: #D2B48C; text-align: center; padding: 20px;">
+                    Caricamento luoghi dal database...
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('worldMap');
+        const ctx = canvas.getContext('2d');
+        const tooltip = document.getElementById('locationTooltip');
+        
+        // Configurazione mappa
+        const MAP_WIDTH = 240;
+        const MAP_HEIGHT = 180;
+        const PIXEL_SIZE = 3.5;
+        
+        canvas.width = MAP_WIDTH * PIXEL_SIZE;
+        canvas.height = MAP_HEIGHT * PIXEL_SIZE;
+        
+        // Colori del terreno
+        const TERRAIN = {
+            DEEP_WATER: '#0066CC',
+            WATER: '#4169E1',
+            SHALLOW_WATER: '#87CEEB',
+            BEACH: '#F4A460',
+            GRASS: '#32CD32',
+            DARK_GRASS: '#228B22',
+            LIGHT_GRASS: '#90EE90',
+            FOREST: '#006400',
+            DENSE_FOREST: '#013220',
+            MOUNTAIN: '#8B7355',
+            HIGH_MOUNTAIN: '#696969',
+            SNOW_PEAK: '#F0F8FF',
+            DESERT: '#F4A460',
+            DESERT_DUNE: '#DEB887',
+            ROAD: '#8B4513',
+            STONE_ROAD: '#696969',
+            SWAMP: '#556B2F',
+            VOLCANIC: '#8B0000',
+            TUNDRA: '#B0C4DE',
+            FARMLAND: '#9ACD32'
+        };
+        
+        // Array dinamico per le posizioni dei luoghi
+        let locationPositions = [];
+        let locationsData = {};
+        
+        // Genera posizione pseudo-casuale ma consistente per ogni luogo
+        function generateLocationPosition(locationName, index) {
+            // Usa il hash del nome per generare posizioni consistenti
+            let hash = 0;
+            for (let i = 0; i < locationName.length; i++) {
+                hash = ((hash << 5) - hash) + locationName.charCodeAt(i);
+                hash = hash & hash;
+            }
+            
+            // Distribuisci i luoghi in zone logiche basate sul tipo
+            const nameLower = locationName.toLowerCase();
+            let baseX = 120, baseY = 100;
+            let radius = 40;
+            
+            if (nameLower.includes('montagne') || nameLower.includes('montagna')) {
+                baseX = 80; baseY = 40; radius = 30;
+            } else if (nameLower.includes('foresta') || nameLower.includes('bosco')) {
+                baseX = 110; baseY = 85; radius = 25;
+            } else if (nameLower.includes('mercato') || nameLower.includes('quartiere')) {
+                baseX = 130; baseY = 100; radius = 20;
+            } else if (nameLower.includes('palazzo') || nameLower.includes('cattedrale')) {
+                baseX = 145; baseY = 105; radius = 15;
+            } else if (nameLower.includes('taverna') || nameLower.includes('locanda')) {
+                baseX = 120; baseY = 95; radius = 20;
+            } else if (nameLower.includes('tempio')) {
+                baseX = 150; baseY = 110; radius = 20;
+            } else if (nameLower.includes('torre')) {
+                baseX = 180; baseY = 85; radius = 25;
+            } else if (nameLower.includes('fattoria')) {
+                baseX = 110; baseY = 125; radius = 20;
+            } else if (nameLower.includes('accampamento')) {
+                baseX = 90; baseY = 70; radius = 30;
+            }
+            
+            // Aggiungi variazione basata sull'hash
+            const angle = (Math.abs(hash) % 360) * Math.PI / 180;
+            const distance = (Math.abs(hash >> 8) % radius) + 10;
+            
+            const x = Math.round(baseX + Math.cos(angle) * distance);
+            const y = Math.round(baseY + Math.sin(angle) * distance);
+            
+            // Assicurati che sia all'interno dei limiti della mappa
+            return {
+                x: Math.max(30, Math.min(MAP_WIDTH - 30, x)),
+                y: Math.max(30, Math.min(MAP_HEIGHT - 30, y))
+            };
+        }
+        
+        // Funzione per ottenere i luoghi dal database
+        async function fetchLocations() {
+            showStatus('Caricamento luoghi dal database...');
+            
+            try {
+                const response = await fetch('http://localhost:8000/api/locations/');
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const locations = await response.json();
+                
+                // Pulisci array precedente
+                locationPositions = [];
+                locationsData = {};
+                
+                // Processa ogni luogo
+                locations.forEach((location, index) => {
+                    const pos = generateLocationPosition(location.name, index);
+                    const locationEntry = {
+                        name: location.name,
+                        x: pos.x,
+                        y: pos.y,
+                        color: location.color,
+                        size: 3 + Math.min(location.npcs.length, 4), // Dimensione basata sul numero di NPCs
+                        npcs: location.npcs
+                    };
+                    
+                    locationPositions.push(locationEntry);
+                    locationsData[location.name] = locationEntry;
+                });
+                
+                // Aggiorna la legenda
+                updateLegend(locations);
+                
+                // Ridisegna la mappa
+                drawMap();
+                
+                showStatus(`Caricati ${locations.length} luoghi dal database`, 3000);
+                
+            } catch (error) {
+                console.error('Errore nel caricamento dei luoghi:', error);
+                showStatus('Errore nel caricamento dei luoghi. Server NPC attivo?', 5000);
+                
+                // Usa luoghi di default se il server non è disponibile
+                useDefaultLocations();
+            }
+        }
+        
+        function useDefaultLocations() {
+            locationPositions = [
+                { name: 'Città Capitale', x: 120, y: 100, color: '#FFD700', size: 6, npcs: [] },
+                { name: 'Villaggio del Nord', x: 100, y: 60, color: '#8B4513', size: 4, npcs: [] },
+                { name: 'Porto Meridionale', x: 140, y: 140, color: '#4169E1', size: 5, npcs: [] }
+            ];
+            updateLegend(locationPositions.map(l => ({ 
+                name: l.name, 
+                color: l.color, 
+                npcs: [] 
+            })));
+            drawMap();
+        }
+        
+        function updateLegend(locations) {
+            const legendContent = document.getElementById('legendContent');
+            legendContent.innerHTML = '';
+            
+            if (locations.length === 0) {
+                legendContent.innerHTML = '<div style="color: #D2B48C; text-align: center; padding: 20px;">Nessun luogo trovato nel database</div>';
+                return;
+            }
+            
+            locations.forEach(location => {
+                const item = document.createElement('div');
+                item.className = 'legend-item';
+                item.innerHTML = `
+                    <div class="legend-color" style="background: ${location.color}"></div>
+                    <div>
+                        <div>${location.name}</div>
+                        ${location.npcs && location.npcs.length > 0 ? 
+                            `<div class="legend-item-details">${location.npcs.length} NPC${location.npcs.length > 1 ? 's' : ''}</div>` : 
+                            '<div class="legend-item-details">Nessun NPC</div>'}
+                    </div>
+                `;
+                
+                // Aggiungi click handler per evidenziare sulla mappa
+                item.addEventListener('click', () => {
+                    const locData = locationsData[location.name];
+                    if (locData) {
+                        highlightLocation(locData);
+                    }
+                });
+                
+                legendContent.appendChild(item);
+            });
+        }
+        
+        function highlightLocation(location) {
+            // Centra la vista sul luogo
+            scale = 2;
+            offsetX = -(location.x * PIXEL_SIZE - canvas.width / 2) / scale;
+            offsetY = -(location.y * PIXEL_SIZE - canvas.height / 2) / scale;
+            updateTransform();
+            
+            // Ridisegna con evidenziazione
+            drawMap(location.name);
+        }
+        
+        function showStatus(message, duration = 2000) {
+            const statusEl = document.getElementById('statusMessage');
+            statusEl.textContent = message;
+            statusEl.style.display = 'block';
+            
+            if (duration > 0) {
+                setTimeout(() => {
+                    statusEl.style.display = 'none';
+                }, duration);
+            }
+        }
+        
+        // Genera mappa del terreno
+        function generateTerrain() {
+            const terrain = [];
+            for (let y = 0; y < MAP_HEIGHT; y++) {
+                terrain[y] = [];
+                for (let x = 0; x < MAP_WIDTH; x++) {
+                    let biome = TERRAIN.GRASS;
+                    
+                    // Oceano ai bordi
+                    if (x < 8 || x > MAP_WIDTH - 8 || y < 8 || y > MAP_HEIGHT - 8) {
+                        biome = TERRAIN.DEEP_WATER;
+                        if (x < 15 || x > MAP_WIDTH - 15 || y < 15 || y > MAP_HEIGHT - 15) {
+                            biome = TERRAIN.WATER;
+                        }
+                        if (x < 20 || x > MAP_WIDTH - 20 || y < 20 || y > MAP_HEIGHT - 20) {
+                            biome = TERRAIN.SHALLOW_WATER;
+                        }
+                        if (x < 25 || x > MAP_WIDTH - 25 || y < 25 || y > MAP_HEIGHT - 25) {
+                            biome = TERRAIN.BEACH;
+                        }
+                    }
+                    // Montagne del Nord
+                    else if (y < 45) {
+                        if (y < 25 && Math.random() > 0.4) biome = TERRAIN.SNOW_PEAK;
+                        else if (y < 35 && Math.random() > 0.3) biome = TERRAIN.HIGH_MOUNTAIN;
+                        else if (Math.random() > 0.4) biome = TERRAIN.MOUNTAIN;
+                        else if (Math.random() > 0.7) biome = TERRAIN.TUNDRA;
+                    }
+                    // Grande foresta centrale
+                    else if (y > 50 && y < 120 && x > 60 && x < 160) {
+                        if (Math.random() > 0.2) {
+                            biome = Math.random() > 0.6 ? TERRAIN.DENSE_FOREST : TERRAIN.FOREST;
+                        } else {
+                            biome = Math.random() > 0.5 ? TERRAIN.DARK_GRASS : TERRAIN.LIGHT_GRASS;
+                        }
+                    }
+                    // Deserto orientale
+                    else if (x > 170 && y > 70) {
+                        biome = Math.random() > 0.4 ? TERRAIN.DESERT : TERRAIN.DESERT_DUNE;
+                    }
+                    // Paludi sud-occidentali
+                    else if (x < 60 && y > 130) {
+                        biome = Math.random() > 0.6 ? TERRAIN.SWAMP : TERRAIN.DARK_GRASS;
+                    }
+                    // Zona vulcanica
+                    else if (x > 180 && y > 140) {
+                        biome = Math.random() > 0.7 ? TERRAIN.VOLCANIC : TERRAIN.MOUNTAIN;
+                    }
+                    // Terre coltivate
+                    else if (y > 100 && y < 140 && x > 80 && x < 150) {
+                        biome = Math.random() > 0.6 ? TERRAIN.FARMLAND : TERRAIN.LIGHT_GRASS;
+                    }
+                    
+                    terrain[y][x] = biome;
+                }
+            }
+            return terrain;
+        }
+        
+        function drawPixel(x, y, color, size = 1) {
+            ctx.fillStyle = color;
+            ctx.fillRect(x * PIXEL_SIZE, y * PIXEL_SIZE, size * PIXEL_SIZE, size * PIXEL_SIZE);
+        }
+        
+        function drawGradientPixel(x, y, color1, color2, size = 1) {
+            const gradient = ctx.createLinearGradient(
+                x * PIXEL_SIZE, y * PIXEL_SIZE,
+                (x + size) * PIXEL_SIZE, (y + size) * PIXEL_SIZE
+            );
+            gradient.addColorStop(0, color1);
+            gradient.addColorStop(1, color2);
+            ctx.fillStyle = gradient;
+            ctx.fillRect(x * PIXEL_SIZE, y * PIXEL_SIZE, size * PIXEL_SIZE, size * PIXEL_SIZE);
+        }
+        
+        function drawMap(highlightedLocation = null) {
+            const terrain = generateTerrain();
+            
+            // Disegna il terreno
+            for (let y = 0; y < MAP_HEIGHT; y++) {
+                for (let x = 0; x < MAP_WIDTH; x++) {
+                    let baseColor = terrain[y][x];
+                    
+                    // Aggiungi variazioni casuali
+                    if (Math.random() > 0.85) {
+                        const variation = Math.floor(Math.random() * 30) - 15;
+                        baseColor = adjustBrightness(baseColor, variation);
+                    }
+                    
+                    drawPixel(x, y, baseColor);
+                }
+            }
+            
+            // Disegna le strade
+            drawRoads();
+            
+            // Disegna i luoghi dinamici
+            locationPositions.forEach(location => {
+                const size = location.size || 3;
+                const halfSize = Math.floor(size / 2);
+                
+                // Evidenzia se richiesto
+                if (highlightedLocation === location.name) {
+                    ctx.fillStyle = 'rgba(255, 215, 0, 0.5)';
+                    ctx.fillRect(
+                        (location.x - halfSize - 2) * PIXEL_SIZE,
+                        (location.y - halfSize - 2) * PIXEL_SIZE,
+                        (size + 4) * PIXEL_SIZE,
+                        (size + 4) * PIXEL_SIZE
+                    );
+                }
+                
+                // Ombra
+                ctx.fillStyle = 'rgba(0,0,0,0.3)';
+                ctx.fillRect(
+                    (location.x - halfSize + 1) * PIXEL_SIZE,
+                    (location.y - halfSize + 1) * PIXEL_SIZE,
+                    size * PIXEL_SIZE,
+                    size * PIXEL_SIZE
+                );
+                
+                // Edificio principale
+                drawGradientPixel(
+                    location.x - halfSize,
+                    location.y - halfSize,
+                    location.color,
+                    adjustBrightness(location.color, -30),
+                    size
+                );
+                
+                // Bordo dorato per luoghi con molti NPCs
+                if (location.npcs && location.npcs.length >= 3) {
+                    ctx.strokeStyle = '#DAA520';
+                    ctx.lineWidth = 2;
+                    ctx.strokeRect(
+                        (location.x - halfSize) * PIXEL_SIZE,
+                        (location.y - halfSize) * PIXEL_SIZE,
+                        size * PIXEL_SIZE,
+                        size * PIXEL_SIZE
+                    );
+                }
+                
+                // Bordo nero
+                ctx.strokeStyle = '#000000';
+                ctx.lineWidth = 1;
+                ctx.strokeRect(
+                    (location.x - halfSize) * PIXEL_SIZE,
+                    (location.y - halfSize) * PIXEL_SIZE,
+                    size * PIXEL_SIZE,
+                    size * PIXEL_SIZE
+                );
+            });
+        }
+        
+        function drawRoads() {
+            // Strada principale orizzontale
+            for (let x = 30; x < 190; x++) {
+                drawPixel(x, 110, TERRAIN.STONE_ROAD, 1);
+                drawPixel(x, 111, TERRAIN.ROAD, 1);
+                drawPixel(x, 112, TERRAIN.STONE_ROAD, 1);
+            }
+            
+            // Strada verticale principale
+            for (let y = 50; y < 150; y++) {
+                drawPixel(120, y, TERRAIN.STONE_ROAD, 1);
+                drawPixel(121, y, TERRAIN.ROAD, 1);
+                drawPixel(122, y, TERRAIN.STONE_ROAD, 1);
+            }
+        }
+        
+        function adjustBrightness(color, amount) {
+            const num = parseInt(color.replace("#", ""), 16);
+            const r = Math.max(0, Math.min(255, (num >> 16) + amount));
+            const g = Math.max(0, Math.min(255, (num >> 8 & 0x00FF) + amount));
+            const b = Math.max(0, Math.min(255, (num & 0x0000FF) + amount));
+            return "#" + (r << 16 | g << 8 | b).toString(16).padStart(6, '0');
+        }
+        
+        // Controlli zoom e pan
+        let scale = 1;
+        let offsetX = 0;
+        let offsetY = 0;
+        
+        function zoomIn() {
+            scale = Math.min(scale * 1.4, 5);
+            updateTransform();
+        }
+        
+        function zoomOut() {
+            scale = Math.max(scale / 1.4, 0.4);
+            updateTransform();
+        }
+        
+        function resetView() {
+            scale = 1;
+            offsetX = 0;
+            offsetY = 0;
+            updateTransform();
+        }
+        
+        function updateTransform() {
+            canvas.style.transform = `scale(${scale}) translate(${offsetX}px, ${offsetY}px)`;
+            canvas.style.transformOrigin = 'center center';
+        }
+        
+        // Pan con mouse
+        let isDragging = false;
+        let lastX, lastY;
+        
+        canvas.addEventListener('mousedown', (e) => {
+            isDragging = true;
+            lastX = e.clientX;
+            lastY = e.clientY;
+            canvas.style.cursor = 'grabbing';
+        });
+        
+        canvas.addEventListener('mousemove', (e) => {
+            if (isDragging) {
+                const deltaX = (e.clientX - lastX) / scale;
+                const deltaY = (e.clientY - lastY) / scale;
+                offsetX += deltaX;
+                offsetY += deltaY;
+                updateTransform();
+                lastX = e.clientX;
+                lastY = e.clientY;
+            } else {
+                // Mostra tooltip per i luoghi
+                const rect = canvas.getBoundingClientRect();
+                const x = (e.clientX - rect.left) / (PIXEL_SIZE * scale) - offsetX;
+                const y = (e.clientY - rect.top) / (PIXEL_SIZE * scale) - offsetY;
+                
+                let foundLocation = null;
+                for (const location of locationPositions) {
+                    const halfSize = Math.floor(location.size / 2);
+                    if (x >= location.x - halfSize && x <= location.x + halfSize &&
+                        y >= location.y - halfSize && y <= location.y + halfSize) {
+                        foundLocation = location;
+                        break;
+                    }
+                }
+                
+                if (foundLocation) {
+                    tooltip.style.display = 'block';
+                    tooltip.style.left = e.clientX + 10 + 'px';
+                    tooltip.style.top = e.clientY + 10 + 'px';
+                    tooltip.innerHTML = `
+                        <strong>${foundLocation.name}</strong><br>
+                        ${foundLocation.npcs && foundLocation.npcs.length > 0 ? 
+                            `NPCs: ${foundLocation.npcs.map(n => n.nome).join(', ')}` : 
+                            'Nessun NPC presente'}
+                    `;
+                } else {
+                    tooltip.style.display = 'none';
+                }
+            }
+        });
+        
+        canvas.addEventListener('mouseup', () => {
+            isDragging = false;
+            canvas.style.cursor = 'grab';
+        });
+        
+        canvas.addEventListener('mouseleave', () => {
+            isDragging = false;
+            canvas.style.cursor = 'grab';
+            tooltip.style.display = 'none';
+        });
+        
+        canvas.style.cursor = 'grab';
+        
+        // Inizializza la mappa e carica i luoghi
+        drawMap();
+        fetchLocations();
+    </script>
+</body>
+</html>

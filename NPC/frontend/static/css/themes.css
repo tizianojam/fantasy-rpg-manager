@@ -1,0 +1,386 @@
+/* Professional Theme System for NPC Manager */
+
+/* ============================= */
+/* THEME: Dark Professional      */
+/* ============================= */
+[data-theme="dark-professional"] {
+    /* Color Palette */
+    --primary-color: #4a9eff;
+    --secondary-color: #6c757d;
+    --accent-color: #00d4ff;
+    --success-color: #00c851;
+    --danger-color: #ff4444;
+    --warning-color: #ffbb33;
+    --info-color: #33b5e5;
+    
+    /* Backgrounds */
+    --bg-primary: #0a0e1a;
+    --bg-secondary: #0f1823;
+    --bg-tertiary: #141e2b;
+    --bg-card: #1a2332;
+    --bg-input: #1e2936;
+    --bg-hover: #232f3e;
+    
+    /* Text */
+    --text-primary: #e8eaed;
+    --text-secondary: #9ca3af;
+    --text-muted: #6b7280;
+    --text-accent: var(--primary-color);
+    
+    /* Borders & Effects */
+    --border-color: #2a3441;
+    --border-accent: var(--primary-color);
+    --shadow-primary: 0 4px 20px rgba(74, 158, 255, 0.15);
+    --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.3);
+    --shadow-elevation: 0 8px 32px rgba(0, 0, 0, 0.4);
+    
+    /* Component specific */
+    --header-gradient: linear-gradient(135deg, #0a0e1a 0%, #141e2b 100%);
+    --card-gradient: linear-gradient(145deg, #1a2332 0%, #141e2b 100%);
+    --button-gradient: linear-gradient(135deg, #4a9eff 0%, #2980ff 100%);
+}
+
+/* ============================= */
+/* THEME: Light Professional     */
+/* ============================= */
+[data-theme="light-professional"] {
+    /* Color Palette */
+    --primary-color: #2563eb;
+    --secondary-color: #64748b;
+    --accent-color: #0891b2;
+    --success-color: #16a34a;
+    --danger-color: #dc2626;
+    --warning-color: #f59e0b;
+    --info-color: #3b82f6;
+    
+    /* Backgrounds */
+    --bg-primary: #ffffff;
+    --bg-secondary: #f8fafc;
+    --bg-tertiary: #f1f5f9;
+    --bg-card: #ffffff;
+    --bg-input: #f8fafc;
+    --bg-hover: #e2e8f0;
+    
+    /* Text */
+    --text-primary: #0f172a;
+    --text-secondary: #475569;
+    --text-muted: #94a3b8;
+    --text-accent: var(--primary-color);
+    
+    /* Borders & Effects */
+    --border-color: #e2e8f0;
+    --border-accent: var(--primary-color);
+    --shadow-primary: 0 4px 20px rgba(37, 99, 235, 0.12);
+    --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.06);
+    --shadow-elevation: 0 10px 40px rgba(0, 0, 0, 0.08);
+    
+    /* Component specific */
+    --header-gradient: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+    --card-gradient: linear-gradient(145deg, #ffffff 0%, #f8fafc 100%);
+    --button-gradient: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
+}
+
+/* ============================= */
+/* THEME: Nord                   */
+/* ============================= */
+[data-theme="nord"] {
+    /* Color Palette */
+    --primary-color: #88c0d0;
+    --secondary-color: #81a1c1;
+    --accent-color: #5e81ac;
+    --success-color: #a3be8c;
+    --danger-color: #bf616a;
+    --warning-color: #ebcb8b;
+    --info-color: #8fbcbb;
+    
+    /* Backgrounds */
+    --bg-primary: #2e3440;
+    --bg-secondary: #3b4252;
+    --bg-tertiary: #434c5e;
+    --bg-card: #3b4252;
+    --bg-input: #434c5e;
+    --bg-hover: #4c566a;
+    
+    /* Text */
+    --text-primary: #eceff4;
+    --text-secondary: #d8dee9;
+    --text-muted: #8b93a2;
+    --text-accent: var(--primary-color);
+    
+    /* Borders & Effects */
+    --border-color: #4c566a;
+    --border-accent: var(--primary-color);
+    --shadow-primary: 0 4px 20px rgba(136, 192, 208, 0.15);
+    --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.25);
+    --shadow-elevation: 0 8px 32px rgba(0, 0, 0, 0.35);
+    
+    /* Component specific */
+    --header-gradient: linear-gradient(135deg, #2e3440 0%, #3b4252 100%);
+    --card-gradient: linear-gradient(145deg, #3b4252 0%, #434c5e 100%);
+    --button-gradient: linear-gradient(135deg, #88c0d0 0%, #5e81ac 100%);
+}
+
+/* ============================= */
+/* THEME: High Contrast          */
+/* ============================= */
+[data-theme="high-contrast"] {
+    /* Color Palette */
+    --primary-color: #ffff00;
+    --secondary-color: #00ffff;
+    --accent-color: #ff00ff;
+    --success-color: #00ff00;
+    --danger-color: #ff0000;
+    --warning-color: #ffa500;
+    --info-color: #00bfff;
+    
+    /* Backgrounds */
+    --bg-primary: #000000;
+    --bg-secondary: #0a0a0a;
+    --bg-tertiary: #141414;
+    --bg-card: #1a1a1a;
+    --bg-input: #0a0a0a;
+    --bg-hover: #2a2a2a;
+    
+    /* Text */
+    --text-primary: #ffffff;
+    --text-secondary: #f0f0f0;
+    --text-muted: #c0c0c0;
+    --text-accent: var(--primary-color);
+    
+    /* Borders & Effects */
+    --border-color: #ffffff;
+    --border-accent: var(--primary-color);
+    --shadow-primary: 0 4px 20px rgba(255, 255, 0, 0.3);
+    --shadow-card: 0 0 0 2px #ffffff;
+    --shadow-elevation: 0 0 0 3px #ffff00;
+    
+    /* Component specific */
+    --header-gradient: linear-gradient(135deg, #000000 0%, #141414 100%);
+    --card-gradient: linear-gradient(145deg, #1a1a1a 0%, #0a0a0a 100%);
+    --button-gradient: linear-gradient(135deg, #ffff00 0%, #ffcc00 100%);
+}
+
+/* ============================= */
+/* THEME: Monokai                */
+/* ============================= */
+[data-theme="monokai"] {
+    /* Color Palette */
+    --primary-color: #a6e22e;
+    --secondary-color: #66d9ef;
+    --accent-color: #f92672;
+    --success-color: #a6e22e;
+    --danger-color: #f92672;
+    --warning-color: #fd971f;
+    --info-color: #66d9ef;
+    
+    /* Backgrounds */
+    --bg-primary: #272822;
+    --bg-secondary: #2e2f28;
+    --bg-tertiary: #3e3d32;
+    --bg-card: #3e3d32;
+    --bg-input: #49483e;
+    --bg-hover: #5a584a;
+    
+    /* Text */
+    --text-primary: #f8f8f2;
+    --text-secondary: #cfcfc2;
+    --text-muted: #75715e;
+    --text-accent: var(--primary-color);
+    
+    /* Borders & Effects */
+    --border-color: #49483e;
+    --border-accent: var(--primary-color);
+    --shadow-primary: 0 4px 20px rgba(166, 226, 46, 0.15);
+    --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.3);
+    --shadow-elevation: 0 8px 32px rgba(0, 0, 0, 0.4);
+    
+    /* Component specific */
+    --header-gradient: linear-gradient(135deg, #272822 0%, #3e3d32 100%);
+    --card-gradient: linear-gradient(145deg, #3e3d32 0%, #2e2f28 100%);
+    --button-gradient: linear-gradient(135deg, #a6e22e 0%, #86c01f 100%);
+}
+
+/* ============================= */
+/* THEME: Cyberpunk              */
+/* ============================= */
+[data-theme="cyberpunk"] {
+    /* Color Palette */
+    --primary-color: #00fff0;
+    --secondary-color: #ff006e;
+    --accent-color: #ff10f0;
+    --success-color: #00ff41;
+    --danger-color: #ff003f;
+    --warning-color: #ffb700;
+    --info-color: #00b4d8;
+    
+    /* Backgrounds */
+    --bg-primary: #0a0e27;
+    --bg-secondary: #0d1117;
+    --bg-tertiary: #151a2e;
+    --bg-card: #1a1f3a;
+    --bg-input: #1e2340;
+    --bg-hover: #2a3050;
+    
+    /* Text */
+    --text-primary: #ffffff;
+    --text-secondary: #a8b2d1;
+    --text-muted: #64708b;
+    --text-accent: var(--primary-color);
+    
+    /* Borders & Effects */
+    --border-color: #30363d;
+    --border-accent: var(--primary-color);
+    --shadow-primary: 0 0 40px rgba(0, 255, 240, 0.3);
+    --shadow-card: 0 4px 12px rgba(0, 0, 0, 0.5);
+    --shadow-elevation: 0 0 60px rgba(255, 16, 240, 0.2);
+    
+    /* Component specific */
+    --header-gradient: linear-gradient(135deg, #0a0e27 0%, #151a2e 100%);
+    --card-gradient: linear-gradient(145deg, #1a1f3a 0%, #151a2e 100%);
+    --button-gradient: linear-gradient(135deg, #00fff0 0%, #00b4d8 100%);
+}
+
+/* ============================= */
+/* Theme-specific adjustments    */
+/* ============================= */
+
+/* Light theme specific adjustments */
+[data-theme="light-professional"] body,
+[data-theme="light-professional"] .tab-content,
+[data-theme="light-professional"] .form-section,
+[data-theme="light-professional"] .npc-card {
+    background: var(--bg-card);
+}
+
+[data-theme="light-professional"] .tab-button.active {
+    background: var(--primary-color);
+    color: white;
+}
+
+[data-theme="light-professional"] .btn {
+    color: white;
+}
+
+[data-theme="light-professional"] .npc-avatar {
+    border: 2px solid var(--border-color);
+}
+
+/* High contrast theme specific adjustments */
+[data-theme="high-contrast"] .btn {
+    color: #000000;
+    font-weight: bold;
+}
+
+[data-theme="high-contrast"] .progress-fill {
+    background: var(--primary-color);
+}
+
+[data-theme="high-contrast"] input:focus,
+[data-theme="high-contrast"] select:focus,
+[data-theme="high-contrast"] textarea:focus {
+    outline: 2px solid var(--primary-color);
+    outline-offset: 2px;
+}
+
+/* Cyberpunk theme specific adjustments */
+[data-theme="cyberpunk"] .npc-card::before,
+[data-theme="cyberpunk"] .btn::before {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    background: linear-gradient(45deg, var(--primary-color), var(--accent-color));
+    border-radius: inherit;
+    opacity: 0;
+    z-index: -1;
+    transition: opacity 0.3s ease;
+}
+
+[data-theme="cyberpunk"] .npc-card:hover::before,
+[data-theme="cyberpunk"] .btn:hover::before {
+    opacity: 0.3;
+    animation: cyber-glow 2s ease-in-out infinite;
+}
+
+@keyframes cyber-glow {
+    0%, 100% { 
+        filter: blur(2px);
+        opacity: 0.3;
+    }
+    50% { 
+        filter: blur(4px);
+        opacity: 0.6;
+    }
+}
+
+/* Nord theme specific adjustments */
+[data-theme="nord"] .progress-fill {
+    background: linear-gradient(90deg, var(--success-color), var(--primary-color));
+}
+
+[data-theme="nord"] .tab-button.active {
+    background: var(--primary-color);
+    color: var(--bg-primary);
+}
+
+/* Monokai theme specific adjustments */
+[data-theme="monokai"] .npc-class {
+    background: var(--accent-color);
+}
+
+[data-theme="monokai"] .npc-level {
+    background: var(--secondary-color);
+    color: var(--bg-primary);
+}
+
+/* ============================= */
+/* Theme transition animation    */
+/* ============================= */
+* {
+    transition: background-color 0.3s ease, 
+                color 0.3s ease, 
+                border-color 0.3s ease;
+}
+
+/* Prevent transition on page load */
+.no-transition * {
+    transition: none !important;
+}
+
+/* ============================= */
+/* Theme selector styling        */
+/* ============================= */
+header {
+    position: relative;
+}
+
+.theme-selector {
+    position: absolute;
+    top: 10px;
+    right: 0;
+    z-index: 10;
+}
+
+.theme-selector select {
+    background: var(--bg-input);
+    color: var(--text-primary);
+    border: 2px solid var(--border-color);
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 0.9rem;
+    cursor: pointer;
+    min-width: 200px;
+    opacity: 0.85;
+    transition: all 0.3s ease;
+}
+
+.theme-selector select:hover {
+    opacity: 1;
+    border-color: var(--primary-color);
+}
+
+.theme-selector select:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(74, 158, 255, 0.1);
+    opacity: 1;
+}

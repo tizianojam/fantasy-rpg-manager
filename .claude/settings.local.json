@@ -1,0 +1,30 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python:*)",
+      "Bash(taskkill:*)",
+      "Bash(powershell:*)",
+      "Bash(start http://localhost:8000/map)",
+      "Bash(dir)",
+      "Bash(start \"\" \"http://localhost:8000/map\")",
+      "Bash(curl:*)",
+      "WebFetch(domain:localhost)",
+      "Bash(call:*)",
+      "Bash(\"C:\\Users\\TIZIANOJAM\\Desktop\\Fantasy\\RESTART.bat\")",
+      "Bash(del \"C:\\Users\\TIZIANOJAM\\Desktop\\Fantasy\\check_db.py\")",
+      "Bash(dir:*)",
+      "Bash(start \"\" \"C:\\Users\\TIZIANOJAM\\Desktop\\Fantasy\\fantasy_world_map_interactive.html\")",
+      "Bash(copy:*)",
+      "Bash(start \"\" \"C:\\Users\\TIZIANOJAM\\Desktop\\Fantasy\\debug_texture_system.html\")",
+      "Bash(kill_and_start.bat)",
+      "Bash(start \"\" \"C:\\Users\\TIZIANOJAM\\Desktop\\Fantasy\\fantasy_world_map_textured.html\")",
+      "Bash(cmd /c:*)",
+      "Bash(start \"\" \"http://localhost:8000/fantasy_world_map_textured.html\")",
+      "Bash(git init:*)",
+      "Bash(git add:*)",
+      "Bash(git commit:*)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}

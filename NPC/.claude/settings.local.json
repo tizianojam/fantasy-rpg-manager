@@ -1,0 +1,19 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python:*)",
+      "Bash(pip install:*)",
+      "Bash(copy:*)",
+      "Bash(xcopy:*)",
+      "Bash(curl:*)",
+      "Bash(taskkill:*)",
+      "Bash(.kill_and_start.bat)",
+      "Bash(cmd /c:*)",
+      "Bash(powershell:*)",
+      "Bash(find:*)",
+      "Bash(start http://localhost:8000)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}
